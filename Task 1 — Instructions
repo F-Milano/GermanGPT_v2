@@ -1,0 +1,157 @@
+Task 1 — Read a Google Sheet cell with Python (Windows + VS Code)
+
+This project sets up a dedicated Python environment and reads a single word from a Google Sheet using a Google Service Account.
+
+1. Project structure
+
+Create a project folder (example name):
+
+German_GPT_0.1/
+│
+├── main.py
+├── credentials.json        # Google service account key (DO NOT commit)
+│
+├── .venv/                  # Python virtual environment
+│   ├── Scripts/
+│   ├── Lib/
+│   └── pyvenv.cfg
+
+
+Important
+
+main.py and credentials.json must be in the project root
+
+Never put code inside .venv
+
+Never upload credentials.json to GitHub
+
+2. Install Python (Windows)
+
+Download Python 3.11 from:
+https://www.python.org/downloads/windows/
+
+During installation:
+
+Use Customize installation
+
+Enable Add Python to environment variables
+
+Verify:
+
+python --version
+
+3. Create and activate a virtual environment
+
+From the project root in VS Code terminal:
+
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+
+You should see:
+
+(.venv)
+
+4. Install dependencies
+
+Inside the activated virtual environment:
+
+pip install --upgrade pip
+pip install gspread google-auth requests urllib3 certifi python-certifi-win32
+
+Why python-certifi-win32?
+
+On Windows, SSL connections to Google APIs can fail due to certificate issues.
+This package syncs Python with the Windows certificate store and fixes HTTPS errors.
+
+5. Google Cloud setup (Service Account)
+5.1 Create a Google Cloud project
+
+https://console.cloud.google.com/
+
+Create or select a project
+
+5.2 Enable Google Sheets API
+
+APIs & Services → Library
+
+Enable Google Sheets API
+
+5.3 Create a Service Account
+
+APIs & Services → Credentials
+
+Create Credentials → Service Account
+
+Name example: german-gpt-bot
+
+5.4 Create a key
+
+Open the service account
+
+Keys → Add key → Create new key → JSON
+
+Download the file
+
+Rename the downloaded file to:
+
+credentials.json
+
+
+Move it into the project root.
+
+6. Share the Google Sheet
+
+Open the Google Sheet
+
+Click Share
+
+Add the service account email:
+
+something@project-id.iam.gserviceaccount.com
+
+
+Give Viewer (or Editor) access
+
+7. Python code (main.py)
+from pathlib import Path
+import gspread
+from google.oauth2.service_account import Credentials
+
+# ====== INPUTS ======
+SERVICE_ACCOUNT_FILE = Path(__file__).parent / "credentials.json"
+
+SHEET_ID = "YOUR_SHEET_ID_HERE"   # only the ID part of the URL
+WORKSHEET_NAME = "Sheet1"         # exact tab name
+ROW = 1
+COLUMN = 1                       # A=1, B=2, C=3...
+
+# ====== AUTH ======
+SCOPES = [
+    "https://www.googleapis.com/auth/spreadsheets",
+    "https://www.googleapis.com/auth/drive",
+]
+
+creds = Credentials.from_service_account_file(
+    str(SERVICE_ACCOUNT_FILE),
+    scopes=SCOPES
+)
+gc = gspread.authorize(creds)
+
+# ====== READ ONE CELL ======
+sh = gc.open_by_key(SHEET_ID)
+ws = sh.worksheet(WORKSHEET_NAME)
+
+value = ws.cell(ROW, COLUMN).value
+print(value)
+
+8. Run the script
+
+From the project root:
+
+python main.py
+
+
+Expected output:
+
+<content of the selected Google Sheet cell>
