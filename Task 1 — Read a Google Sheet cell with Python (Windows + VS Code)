@@ -1,0 +1,30 @@
+from pathlib import Path
+import gspread
+from google.oauth2.service_account import Credentials
+
+# ====== INPUTS ======
+SERVICE_ACCOUNT_FILE = Path(__file__).parent / "credentials.json"
+
+SHEET_ID = "YOUR_SHEET_ID_HERE"   # only the ID part of the URL
+WORKSHEET_NAME = "Sheet1"         # exact tab name
+ROW = 1
+COLUMN = 1                       # A=1, B=2, C=3...
+
+# ====== AUTH ======
+SCOPES = [
+    "https://www.googleapis.com/auth/spreadsheets",
+    "https://www.googleapis.com/auth/drive",
+]
+
+creds = Credentials.from_service_account_file(
+    str(SERVICE_ACCOUNT_FILE),
+    scopes=SCOPES
+)
+gc = gspread.authorize(creds)
+
+# ====== READ ONE CELL ======
+sh = gc.open_by_key(SHEET_ID)
+ws = sh.worksheet(WORKSHEET_NAME)
+
+value = ws.cell(ROW, COLUMN).value
+print(value)
